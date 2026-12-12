@@ -17,6 +17,7 @@ import com.example.evolutreino.ui.screens.TelaCadastroExercicio
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.Text
 import com.example.evolutreino.ui.screens.TelaHistorico
+import com.example.evolutreino.ui.screens.TelaCadastroRegistro
 
 @Serializable
 data object RotaInicial : NavKey
@@ -28,6 +29,11 @@ data class RotaExercicios(val grupo: String) : NavKey
 data class RotaCadastroExercicio(val grupo: String) : NavKey
 @Serializable
 data class RotaHistorico(val exercicioId: Int) : NavKey
+
+@Serializable
+data class RotaCadastroRegistro(
+    val exercicioId: Int
+) : NavKey
 
 @Composable
 fun Navegacao(
@@ -116,7 +122,41 @@ fun Navegacao(
                                 backStack.removeLastOrNull()
                             },
                             onRegistrarTreino = {
-                                // Implementaremos depois
+                                backStack.add(
+                                    RotaCadastroRegistro(exercicio.id)
+                                )
+                            }
+                        )
+                    } else {
+                        Text(
+                            text = "Carregando exercício...",
+                            modifier = modifier
+                        )
+                    }
+                }
+                is RotaCadastroRegistro -> NavEntry(rota) {
+
+                    val exercicio = uiState.exercicios.firstOrNull {
+                        it.id == rota.exercicioId
+                    }
+
+                    if (exercicio != null) {
+                        TelaCadastroRegistro(
+                            nomeExercicio = exercicio.nome,
+                            modifier = modifier,
+                            onVoltar = {
+                                backStack.removeLastOrNull()
+                            },
+                            onSalvar = { carga, series, repeticoes ->
+
+                                treinoViewModel.inserirRegistro(
+                                    exercicioId = rota.exercicioId,
+                                    carga = carga,
+                                    series = series,
+                                    repeticoes = repeticoes
+                                )
+
+                                backStack.removeLastOrNull()
                             }
                         )
                     } else {

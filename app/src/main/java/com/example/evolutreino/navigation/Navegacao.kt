@@ -13,6 +13,7 @@ import com.example.evolutreino.ui.screens.TelaInicial
 import com.example.evolutreino.ui.screens.TelaExercicios
 import com.example.evolutreino.viewmodel.TreinoViewModel
 import kotlinx.serialization.Serializable
+import com.example.evolutreino.ui.screens.TelaCadastroExercicio
 
 @Serializable
 data object RotaInicial : NavKey
@@ -20,6 +21,8 @@ data object RotaInicial : NavKey
 @Serializable
 data class RotaExercicios(val grupo: String) : NavKey
 
+@Serializable
+data class RotaCadastroExercicio(val grupo: String) : NavKey
 @Composable
 fun Navegacao(
     modifier: Modifier = Modifier,
@@ -59,7 +62,9 @@ fun Navegacao(
                             backStack.removeLastOrNull()
                         },
                         onCadastrarExercicio = {
-                            // Implementaremos depois
+                            backStack.add(
+                                RotaCadastroExercicio(grupo.name)
+                            )
                         },
                         onExercicioSelecionado = {
                             // Implementaremos depois
@@ -67,6 +72,24 @@ fun Navegacao(
                     )
                 }
 
+                is RotaCadastroExercicio -> NavEntry(rota) {
+
+                    val grupo = GrupoMuscular.valueOf(rota.grupo)
+
+                    TelaCadastroExercicio(
+                        grupo = grupo,
+                        modifier = modifier,
+                        onVoltar = {
+                            backStack.removeLastOrNull()
+                        },
+                        onSalvar = { nome ->
+
+                            treinoViewModel.inserirExercicio(nome, grupo)
+
+                            backStack.removeLastOrNull()
+                        }
+                    )
+                }
                 else -> error("Rota desconhecida: $rota")
             }
         }

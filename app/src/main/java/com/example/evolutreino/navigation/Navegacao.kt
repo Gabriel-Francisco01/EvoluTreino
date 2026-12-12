@@ -1,0 +1,74 @@
+package com.example.evolutreino.navigation
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
+import com.example.evolutreino.data.entity.GrupoMuscular
+import com.example.evolutreino.ui.screens.TelaInicial
+import com.example.evolutreino.ui.screens.TelaExercicios
+import com.example.evolutreino.viewmodel.TreinoViewModel
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object RotaInicial : NavKey
+
+@Serializable
+data class RotaExercicios(val grupo: String) : NavKey
+
+@Composable
+fun Navegacao(
+    modifier: Modifier = Modifier,
+    treinoViewModel: TreinoViewModel = viewModel()
+) {
+    val backStack = rememberNavBackStack(RotaInicial)
+    val uiState by treinoViewModel.uiState.collectAsState()
+
+    NavDisplay(
+        backStack = backStack,
+        onBack = { backStack.removeLastOrNull() },
+        entryProvider = { rota ->
+            when (rota) {
+                is RotaInicial -> NavEntry(rota) {
+                    TelaInicial(
+                        modifier = modifier,
+                        onGrupoSelecionado = { grupo ->
+                            backStack.add(
+                                RotaExercicios(grupo.name)
+                            )
+                        }
+                    )
+                }
+
+                is RotaExercicios -> NavEntry(rota) {
+                    val grupo = GrupoMuscular.valueOf(rota.grupo)
+
+                    val exercicios = uiState.exercicios.filter {
+                        it.grupoMuscular == grupo.name
+                    }
+
+                    TelaExercicios(
+                        grupo = grupo,
+                        exercicios = exercicios,
+                        modifier = modifier,
+                        onVoltar = {
+                            backStack.removeLastOrNull()
+                        },
+                        onCadastrarExercicio = {
+                            // Implementaremos depois
+                        },
+                        onExercicioSelecionado = {
+                            // Implementaremos depois
+                        }
+                    )
+                }
+
+                else -> error("Rota desconhecida: $rota")
+            }
+        }
+    )
+}

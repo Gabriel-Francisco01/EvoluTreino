@@ -7,9 +7,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
-import com.example.evolutreino.ui.screens.TelaInicial
+import com.example.evolutreino.navigation.Navegacao
 import com.example.evolutreino.ui.theme.EvoluTreinoTheme
 
 class MainActivity : ComponentActivity() {
@@ -24,11 +23,8 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize()
                 ) { innerPadding ->
 
-                    TelaInicial(
-                        modifier = Modifier.padding(innerPadding),
-                        onGrupoSelecionado = {
-                            // Implementaremos a navegação depois
-                        }
+                    Navegacao(
+                        modifier = Modifier.padding(innerPadding)
                     )
                 }
             }

@@ -19,6 +19,13 @@ import com.example.evolutreino.util.CalculosTreino
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 
 @Composable
 fun TelaHistorico(
@@ -26,8 +33,13 @@ fun TelaHistorico(
     registros: List<RegistroTreino>,
     modifier: Modifier = Modifier,
     onVoltar: () -> Unit,
-    onRegistrarTreino: () -> Unit
+    onRegistrarTreino: () -> Unit,
+    onEditarRegistro: (RegistroTreino) -> Unit,
+    onExcluirRegistro: (Int) -> Unit
 ) {
+    var registroParaExcluir by remember {
+        mutableStateOf<RegistroTreino?>(null)
+    }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -111,10 +123,64 @@ fun TelaHistorico(
                                     CalculosTreino.calcularVolume(registro) +
                                     " kg"
                         )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            TextButton(
+                                onClick = {
+                                    onEditarRegistro(registro)
+                                }
+                            ) {
+                                Text("Editar")
+                            }
+
+                            TextButton(
+                                onClick = {
+                                    registroParaExcluir = registro
+                                }
+                            ) {
+                                Text("Excluir")
+                            }
+                        }
                     }
                 }
             }
         }
+    }
+
+    registroParaExcluir?.let { registro ->
+        AlertDialog(
+            onDismissRequest = {
+                registroParaExcluir = null
+            },
+            title = {
+                Text("Excluir registro?")
+            },
+            text = {
+                Text("Deseja excluir este registro de treino?")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onExcluirRegistro(registro.id)
+                        registroParaExcluir = null
+                    }
+                ) {
+                    Text("Excluir")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        registroParaExcluir = null
+                    }
+                ) {
+                    Text("Cancelar")
+                }
+            }
+        )
     }
 }
 

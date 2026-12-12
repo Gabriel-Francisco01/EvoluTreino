@@ -19,17 +19,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.evolutreino.data.entity.RegistroTreino
 
 @Composable
 fun TelaCadastroRegistro(
     nomeExercicio: String,
     modifier: Modifier = Modifier,
+    registro: RegistroTreino? = null,
     onVoltar: () -> Unit,
     onSalvar: (Double, Int, Int) -> Unit
 ) {
-    var carga by rememberSaveable { mutableStateOf("") }
-    var series by rememberSaveable { mutableStateOf("") }
-    var repeticoes by rememberSaveable { mutableStateOf("") }
+    var carga by rememberSaveable(registro?.id) {
+        mutableStateOf(registro?.carga?.toString() ?: "")
+    }
+    var series by rememberSaveable(registro?.id) {
+        mutableStateOf(registro?.series?.toString() ?: "")
+    }
+    var repeticoes by rememberSaveable(registro?.id) {
+        mutableStateOf(registro?.repeticoes?.toString() ?: "")
+    }
 
     val cargaValor = carga.replace(",", ".").toDoubleOrNull()
     val seriesValor = series.toIntOrNull()
@@ -56,7 +64,10 @@ fun TelaCadastroRegistro(
         }
 
         Text(
-            text = "Registrar treino",
+            text = if (registro == null)
+                "Registrar treino"
+            else
+                "Editar registro",
             style = MaterialTheme.typography.headlineMedium
         )
 
@@ -110,7 +121,12 @@ fun TelaCadastroRegistro(
             enabled = dadosValidos,
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Salvar registro")
+            Text(
+                if (registro == null)
+                    "Salvar registro"
+                else
+                    "Salvar alterações"
+            )
         }
     }
 }

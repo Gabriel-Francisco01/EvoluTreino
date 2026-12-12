@@ -36,6 +36,9 @@ data class RotaCadastroRegistro(val exercicioId: Int) : NavKey
 @Serializable
 data class RotaEditarExercicio(val exercicioId: Int) : NavKey
 
+@Serializable
+data class RotaEditarRegistro(val exercicioId: Int, val registroId: Int) : NavKey
+
 @Composable
 fun Navegacao(
     modifier: Modifier = Modifier,
@@ -134,6 +137,17 @@ fun Navegacao(
                                 backStack.add(
                                     RotaCadastroRegistro(exercicio.id)
                                 )
+                            },
+                            onEditarRegistro = { registro ->
+                                backStack.add(
+                                    RotaEditarRegistro(
+                                        exercicio.id,
+                                        registro.id
+                                    )
+                                )
+                            },
+                            onExcluirRegistro = { id ->
+                                treinoViewModel.excluirRegistro(id)
                             }
                         )
                     } else {
@@ -206,6 +220,57 @@ fun Navegacao(
                     } else {
                         Text(
                             text = "Exercício indisponível.",
+                            modifier = modifier
+                        )
+                    }
+                }
+
+                is RotaEditarRegistro -> NavEntry(rota) {
+
+                    LaunchedEffect(rota.exercicioId) {
+                        if (treinoViewModel.uiState.value
+                                .exercicioSelecionado?.id != rota.exercicioId
+                        ) {
+                            treinoViewModel.selecionarExercicio(
+                                rota.exercicioId
+                            )
+                        }
+                    }
+
+                    val exercicio = uiState.exercicioSelecionado
+
+                    val registro = uiState.registros.firstOrNull {
+                        it.id == rota.registroId &&
+                                it.exercicioId == rota.exercicioId
+                    }
+
+                    if (exercicio != null &&
+                        exercicio.id == rota.exercicioId &&
+                        registro != null
+                    ) {
+                        TelaCadastroRegistro(
+                            nomeExercicio = exercicio.nome,
+                            modifier = modifier,
+                            registro = registro,
+                            onVoltar = {
+                                backStack.removeLastOrNull()
+                            },
+                            onSalvar = { carga, series, repeticoes ->
+
+                                treinoViewModel.atualizarRegistro(
+                                    registro.copy(
+                                        carga = carga,
+                                        series = series,
+                                        repeticoes = repeticoes
+                                    )
+                                )
+
+                                backStack.removeLastOrNull()
+                            }
+                        )
+                    } else {
+                        Text(
+                            text = "Carregando registro...",
                             modifier = modifier
                         )
                     }

@@ -31,9 +31,10 @@ data class RotaCadastroExercicio(val grupo: String) : NavKey
 data class RotaHistorico(val exercicioId: Int) : NavKey
 
 @Serializable
-data class RotaCadastroRegistro(
-    val exercicioId: Int
-) : NavKey
+data class RotaCadastroRegistro(val exercicioId: Int) : NavKey
+
+@Serializable
+data class RotaEditarExercicio(val exercicioId: Int) : NavKey
 
 @Composable
 fun Navegacao(
@@ -82,6 +83,14 @@ fun Navegacao(
                             backStack.add(
                                 RotaHistorico(exercicio.id)
                             )
+                        },
+                        onEditarExercicio = { exercicio ->
+                            backStack.add(
+                                RotaEditarExercicio(exercicio.id)
+                            )
+                        },
+                        onExcluirExercicio = { id ->
+                            treinoViewModel.excluirExercicio(id)
                         }
                     )
                 }
@@ -162,6 +171,41 @@ fun Navegacao(
                     } else {
                         Text(
                             text = "Carregando exercício...",
+                            modifier = modifier
+                        )
+                    }
+                }
+
+                is RotaEditarExercicio -> NavEntry(rota) {
+
+                    val exercicio = uiState.exercicios.firstOrNull {
+                        it.id == rota.exercicioId
+                    }
+
+                    if (exercicio != null) {
+                        val grupo = GrupoMuscular.valueOf(
+                            exercicio.grupoMuscular
+                        )
+
+                        TelaCadastroExercicio(
+                            grupo = grupo,
+                            modifier = modifier,
+                            exercicio = exercicio,
+                            onVoltar = {
+                                backStack.removeLastOrNull()
+                            },
+                            onSalvar = { nome ->
+
+                                treinoViewModel.atualizarExercicio(
+                                    exercicio.copy(nome = nome)
+                                )
+
+                                backStack.removeLastOrNull()
+                            }
+                        )
+                    } else {
+                        Text(
+                            text = "Exercício indisponível.",
                             modifier = modifier
                         )
                     }

@@ -16,15 +16,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.evolutreino.data.entity.GrupoMuscular
+import com.example.evolutreino.data.entity.Exercicio
 
 @Composable
 fun TelaCadastroExercicio(
     grupo: GrupoMuscular,
     modifier: Modifier = Modifier,
+    exercicio: Exercicio? = null,
     onVoltar: () -> Unit,
     onSalvar: (String) -> Unit
 ) {
-    var nome by rememberSaveable { mutableStateOf("") }
+    var nome by rememberSaveable(exercicio?.id) {
+        mutableStateOf(exercicio?.nome ?: "")
+    }
 
     Column(
         modifier = modifier
@@ -37,7 +41,10 @@ fun TelaCadastroExercicio(
         }
 
         Text(
-            text = "Cadastrar exercício",
+            text = if (exercicio == null)
+                "Cadastrar exercício"
+            else
+                "Editar exercício",
             style = MaterialTheme.typography.headlineMedium
         )
 
@@ -56,7 +63,12 @@ fun TelaCadastroExercicio(
             enabled = nome.isNotBlank(),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Salvar exercício")
+            Text(
+                if (exercicio == null)
+                    "Salvar exercício"
+                else
+                    "Salvar alterações"
+            )
         }
     }
 }

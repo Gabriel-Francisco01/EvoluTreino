@@ -14,6 +14,9 @@ import com.example.evolutreino.ui.screens.TelaExercicios
 import com.example.evolutreino.viewmodel.TreinoViewModel
 import kotlinx.serialization.Serializable
 import com.example.evolutreino.ui.screens.TelaCadastroExercicio
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.Text
+import com.example.evolutreino.ui.screens.TelaHistorico
 
 @Serializable
 data object RotaInicial : NavKey
@@ -23,6 +26,9 @@ data class RotaExercicios(val grupo: String) : NavKey
 
 @Serializable
 data class RotaCadastroExercicio(val grupo: String) : NavKey
+@Serializable
+data class RotaHistorico(val exercicioId: Int) : NavKey
+
 @Composable
 fun Navegacao(
     modifier: Modifier = Modifier,
@@ -66,8 +72,10 @@ fun Navegacao(
                                 RotaCadastroExercicio(grupo.name)
                             )
                         },
-                        onExercicioSelecionado = {
-                            // Implementaremos depois
+                        onExercicioSelecionado = { exercicio ->
+                            backStack.add(
+                                RotaHistorico(exercicio.id)
+                            )
                         }
                     )
                 }
@@ -90,6 +98,35 @@ fun Navegacao(
                         }
                     )
                 }
+
+                is RotaHistorico -> NavEntry(rota) {
+
+                    LaunchedEffect(rota.exercicioId) {
+                        treinoViewModel.selecionarExercicio(rota.exercicioId)
+                    }
+
+                    val exercicio = uiState.exercicioSelecionado
+
+                    if (exercicio != null && exercicio.id == rota.exercicioId) {
+                        TelaHistorico(
+                            exercicio = exercicio,
+                            registros = uiState.registros,
+                            modifier = modifier,
+                            onVoltar = {
+                                backStack.removeLastOrNull()
+                            },
+                            onRegistrarTreino = {
+                                // Implementaremos depois
+                            }
+                        )
+                    } else {
+                        Text(
+                            text = "Carregando exercício...",
+                            modifier = modifier
+                        )
+                    }
+                }
+
                 else -> error("Rota desconhecida: $rota")
             }
         }

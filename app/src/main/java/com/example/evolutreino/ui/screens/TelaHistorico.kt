@@ -1,31 +1,23 @@
 package com.example.evolutreino.ui.screens
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.evolutreino.R
 import com.example.evolutreino.data.entity.Exercicio
 import com.example.evolutreino.data.entity.RegistroTreino
 import com.example.evolutreino.util.CalculosTreino
 import java.text.SimpleDateFormat
+import java.text.NumberFormat
 import java.util.Date
 import java.util.Locale
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 
 @Composable
 fun TelaHistorico(
@@ -40,31 +32,58 @@ fun TelaHistorico(
     var registroParaExcluir by remember {
         mutableStateOf<RegistroTreino?>(null)
     }
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Button(onClick = onVoltar) {
-            Text("Voltar")
+        TextButton(onClick = onVoltar) {
+            Text("← Voltar")
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_treino),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(36.dp)
+            )
+
+            Text(
+                text = exercicio.nome,
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold
+            )
         }
 
         Text(
-            text = exercicio.nome,
-            style = MaterialTheme.typography.headlineMedium
+            text = "Acompanhe seu desempenho e sua evolução.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Button(
             onClick = onRegistrarTreino,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(12.dp)
         ) {
             Text("+ Registrar treino")
         }
 
+        HorizontalDivider()
+
         if (registros.isEmpty()) {
-            Text("Nenhum registro de treino cadastrado.")
+            Text(
+                text = "Nenhum registro de treino cadastrado.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         } else {
             val atual = registros.first()
             val anterior = registros.getOrNull(1)
@@ -72,57 +91,118 @@ fun TelaHistorico(
             val volume = CalculosTreino.calcularVolume(atual)
 
             val evolucaoCarga =
-                CalculosTreino.calcularEvolucaoCarga(atual, anterior)
+                CalculosTreino.calcularEvolucaoCarga(
+                    atual, anterior
+                )
 
             val evolucaoVolume =
-                CalculosTreino.calcularEvolucaoVolume(atual, anterior)
+                CalculosTreino.calcularEvolucaoVolume(
+                    atual, anterior
+                )
 
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = "Último desempenho",
-                        style = MaterialTheme.typography.titleLarge
-                    )
+            Text(
+                text = "Último desempenho",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
 
-                    Text("Última carga: ${atual.carga} kg")
-                    Text("Último volume: $volume kg")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                CardDesempenho(
+                    titulo = "Última carga",
+                    valor = "${formatarNumero(atual.carga)} kg",
+                    evolucao = evolucaoCarga,
+                    modifier = Modifier.weight(1f)
+                )
 
-                    Text(
-                        "Evolução da carga: " +
-                                formatarEvolucao(evolucaoCarga)
-                    )
-
-                    Text(
-                        "Evolução do volume: " +
-                                formatarEvolucao(evolucaoVolume)
-                    )
-                }
+                CardDesempenho(
+                    titulo = "Último volume",
+                    valor = "${formatarNumero(volume)} kg",
+                    evolucao = evolucaoVolume,
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             Text(
-                text = "Histórico de treinos",
-                style = MaterialTheme.typography.titleLarge
+                text = "Comparação com o treino anterior.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
+            HorizontalDivider()
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Histórico de treinos",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+
+                Text(
+                    text = "${registros.size} registro(s)",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+
             registros.forEach { registro ->
-                Card(modifier = Modifier.fillMaxWidth()) {
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor =
+                            MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
                     Column(
                         modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text("Data: ${formatarData(registro.data)}")
-                        Text("Carga: ${registro.carga} kg")
-                        Text("Séries: ${registro.series}")
-                        Text("Repetições: ${registro.repeticoes}")
+                        Text(
+                            text = formatarData(registro.data),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            DadoRegistro(
+                                titulo = "Carga",
+                                valor = "${formatarNumero(registro.carga)} kg",
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            DadoRegistro(
+                                titulo = "Séries",
+                                valor = registro.series.toString(),
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            DadoRegistro(
+                                titulo = "Repetições",
+                                valor = registro.repeticoes.toString(),
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                        val volumeRegistro =
+                            CalculosTreino.calcularVolume(registro)
 
                         Text(
-                            "Volume: " +
-                                    CalculosTreino.calcularVolume(registro) +
-                                    " kg"
+                            text = "Volume total: " +
+                                    "${formatarNumero(volumeRegistro)} kg",
+                            fontWeight = FontWeight.Medium
                         )
+
+                        HorizontalDivider()
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -141,7 +221,10 @@ fun TelaHistorico(
                                     registroParaExcluir = registro
                                 }
                             ) {
-                                Text("Excluir")
+                                Text(
+                                    text = "Excluir",
+                                    color = MaterialTheme.colorScheme.error
+                                )
                             }
                         }
                     }
@@ -168,7 +251,10 @@ fun TelaHistorico(
                         registroParaExcluir = null
                     }
                 ) {
-                    Text("Excluir")
+                    Text(
+                        text = "Excluir",
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             },
             dismissButton = {
@@ -184,19 +270,113 @@ fun TelaHistorico(
     }
 }
 
+@Composable
+private fun CardDesempenho(
+    titulo: String,
+    valor: String,
+    evolucao: Double?,
+    modifier: Modifier = Modifier
+) {
+    val corEvolucao = when {
+        evolucao == null ->
+            MaterialTheme.colorScheme.onSurfaceVariant
+
+        evolucao > 0 ->
+            MaterialTheme.colorScheme.primary
+
+        evolucao < 0 ->
+            MaterialTheme.colorScheme.error
+
+        else ->
+            MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    Card(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor =
+                MaterialTheme.colorScheme.surfaceVariant
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = titulo,
+                style = MaterialTheme.typography.bodySmall
+            )
+
+            Text(
+                text = valor,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                text = formatarEvolucao(evolucao),
+                color = corEvolucao,
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
+}
+
+@Composable
+private fun DadoRegistro(
+    titulo: String,
+    valor: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(
+            text = titulo,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Text(
+            text = valor,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
 private fun formatarData(data: Long): String {
-    val formato = SimpleDateFormat(
+    return SimpleDateFormat(
         "dd/MM/yyyy",
+        Locale.getDefault()
+    ).format(Date(data))
+}
+
+private fun formatarNumero(valor: Double): String {
+    val formato = NumberFormat.getNumberInstance(
         Locale.getDefault()
     )
 
-    return formato.format(Date(data))
+    formato.maximumFractionDigits = 2
+
+    return formato.format(valor)
 }
 
 private fun formatarEvolucao(valor: Double?): String {
-    if (valor == null) {
-        return "Sem comparação disponível"
-    }
+    return when {
+        valor == null -> "Sem comparação"
 
-    return "%+.1f%%".format(valor)
+        valor > 0 -> "↑ " + String.format(
+            Locale.getDefault(), "%+.1f%%", valor
+        )
+
+        valor < 0 -> "↓ " + String.format(
+            Locale.getDefault(), "%.1f%%", valor
+        )
+
+        else -> "Sem alteração"
+    }
 }

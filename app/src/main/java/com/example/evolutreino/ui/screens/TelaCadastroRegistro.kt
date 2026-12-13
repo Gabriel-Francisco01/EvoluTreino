@@ -1,24 +1,18 @@
 package com.example.evolutreino.ui.screens
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.evolutreino.R
 import com.example.evolutreino.data.entity.RegistroTreino
 
 @Composable
@@ -32,9 +26,11 @@ fun TelaCadastroRegistro(
     var carga by rememberSaveable(registro?.id) {
         mutableStateOf(registro?.carga?.toString() ?: "")
     }
+
     var series by rememberSaveable(registro?.id) {
         mutableStateOf(registro?.series?.toString() ?: "")
     }
+
     var repeticoes by rememberSaveable(registro?.id) {
         mutableStateOf(registro?.repeticoes?.toString() ?: "")
     }
@@ -57,21 +53,68 @@ fun TelaCadastroRegistro(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Button(onClick = onVoltar) {
-            Text("Voltar")
+        TextButton(onClick = onVoltar) {
+            Text("← Voltar")
         }
+
+        Icon(
+            painter = painterResource(R.drawable.ic_treino),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(40.dp)
+        )
 
         Text(
             text = if (registro == null)
                 "Registrar treino"
             else
                 "Editar registro",
-            style = MaterialTheme.typography.headlineMedium
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
         )
 
-        Text("Exercício: $nomeExercicio")
+        Text(
+            text = if (registro == null)
+                "Registre seu desempenho."
+            else
+                "Atualize os dados do treino.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor =
+                    MaterialTheme.colorScheme.surfaceVariant
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = "Exercício",
+                    style = MaterialTheme.typography.bodySmall
+                )
+
+                Text(
+                    text = nomeExercicio,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        }
+
+        HorizontalDivider()
+
+        Text(
+            text = "Dados do treino",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
 
         OutlinedTextField(
             value = carga,
@@ -81,6 +124,7 @@ fun TelaCadastroRegistro(
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Decimal
             ),
+            shape = RoundedCornerShape(12.dp),
             singleLine = true
         )
 
@@ -92,6 +136,7 @@ fun TelaCadastroRegistro(
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number
             ),
+            shape = RoundedCornerShape(12.dp),
             singleLine = true
         )
 
@@ -103,13 +148,17 @@ fun TelaCadastroRegistro(
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number
             ),
+            shape = RoundedCornerShape(12.dp),
             singleLine = true
         )
 
         Button(
             onClick = {
-                if (dadosValidos && cargaValor != null &&
-                    seriesValor != null && repeticoesValor != null
+                if (
+                    dadosValidos &&
+                    cargaValor != null &&
+                    seriesValor != null &&
+                    repeticoesValor != null
                 ) {
                     onSalvar(
                         cargaValor,
@@ -119,7 +168,10 @@ fun TelaCadastroRegistro(
                 }
             },
             enabled = dadosValidos,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(12.dp)
         ) {
             Text(
                 if (registro == null)

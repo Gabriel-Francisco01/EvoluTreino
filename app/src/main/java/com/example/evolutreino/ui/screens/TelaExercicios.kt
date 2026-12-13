@@ -1,25 +1,16 @@
 package com.example.evolutreino.ui.screens
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.evolutreino.R
 import com.example.evolutreino.data.entity.Exercicio
 import com.example.evolutreino.data.entity.GrupoMuscular
 
@@ -43,40 +34,120 @@ fun TelaExercicios(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Button(onClick = onVoltar) {
-            Text("Voltar")
+        TextButton(onClick = onVoltar) {
+            Text("← Voltar")
+        }
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_treino),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(36.dp)
+            )
+
+            Text(
+                text = grupo.nome,
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold
+            )
         }
 
         Text(
-            text = grupo.nome,
-            style = MaterialTheme.typography.headlineMedium
+            text = "Gerencie seus exercícios e acompanhe sua evolução.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Button(
             onClick = onCadastrarExercicio,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            shape = RoundedCornerShape(12.dp)
         ) {
             Text("+ Cadastrar exercício")
         }
 
+        HorizontalDivider()
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Meus exercícios",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                text = "${exercicios.size} exercício(s)",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+
         if (exercicios.isEmpty()) {
-            Text("Nenhum exercício cadastrado.")
+            Text(
+                text = "Nenhum exercício cadastrado.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         } else {
             exercicios.forEach { exercicio ->
-                Card(modifier = Modifier.fillMaxWidth()) {
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor =
+                            MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
                     Column(
-                        modifier = Modifier.padding(8.dp)
+                        modifier = Modifier.padding(12.dp)
                     ) {
-                        Button(
+                        TextButton(
                             onClick = {
                                 onExercicioSelecionado(exercicio)
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(exercicio.nome)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Icon(
+                                    painter = painterResource(
+                                        R.drawable.ic_treino
+                                    ),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(30.dp)
+                                )
+
+                                Column {
+                                    Text(
+                                        text = exercicio.nome,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+
+                                    Text(
+                                        text = "Ver histórico",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
                         }
+
+                        HorizontalDivider()
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -95,7 +166,10 @@ fun TelaExercicios(
                                     exercicioParaExcluir = exercicio
                                 }
                             ) {
-                                Text("Excluir")
+                                Text(
+                                    text = "Excluir",
+                                    color = MaterialTheme.colorScheme.error
+                                )
                             }
                         }
                     }
@@ -126,7 +200,10 @@ fun TelaExercicios(
                         exercicioParaExcluir = null
                     }
                 ) {
-                    Text("Excluir")
+                    Text(
+                        text = "Excluir",
+                        color = MaterialTheme.colorScheme.error
+                    )
                 }
             },
             dismissButton = {

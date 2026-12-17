@@ -15,8 +15,7 @@ import com.example.evolutreino.data.entity.RegistroTreino
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
 
-class TreinoViewModel(application: Application) :
-    AndroidViewModel(application) {
+class TreinoViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(TreinoUiState())
     val uiState = _uiState.asStateFlow()
     private val repository: TreinoRepository
@@ -92,11 +91,6 @@ class TreinoViewModel(application: Application) :
         }
     }
 
-    fun getExerciciosPorGrupo(grupo: GrupoMuscular): List<Exercicio> {
-        return uiState.value.exercicios.filter {
-            it.grupoMuscular == grupo.name
-        }
-    }
 
     fun inserirRegistro(exercicioId: Int, carga: Double, series: Int, repeticoes: Int) {
         if (!carga.isFinite() || carga < 0 ||

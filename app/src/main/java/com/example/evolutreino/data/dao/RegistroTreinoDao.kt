@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface RegistroTreinoDao {
-    @Query("SELECT * FROM RegistroTreino WHERE exercicioId = :exercicioId ORDER BY data DESC, id DESC")
+    @Query("SELECT * FROM RegistroTreino " +
+            "WHERE exercicioId = :exercicioId " +
+            "ORDER BY data DESC, id DESC")
     fun getRegistrosPorExercicio(exercicioId: Int): Flow<List<RegistroTreino>>
 
     @Insert
